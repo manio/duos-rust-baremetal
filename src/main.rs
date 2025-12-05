@@ -19,6 +19,16 @@ unsafe fn delay() {
     for _ in 0..1_000_000 { core::arch::asm!("nop"); }
 }
 
+/// Initialize LED as output
+unsafe fn init_led() {
+    // Add 4 bytes (32 bits) to the base address by adding 1 to the pointer,
+    // because GPIO_SWPORTA_DDR is at offset 0x004
+    let oe = GPIOA_BASE.add(1);
+
+    let val = oe.read_volatile();
+    oe.write_volatile(val | LED_MASK); // bit set → output
+}
+
 unsafe fn blink_led() {
     // LED ON
     let reg = GPIOA_BASE;
@@ -38,6 +48,7 @@ unsafe fn blink_led() {
 pub fn rust_main() -> ! {
     clear_bss();
     unsafe {
+        init_led();
         loop {
             blink_led();
         }
