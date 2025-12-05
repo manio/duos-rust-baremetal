@@ -10,7 +10,7 @@ _start:
     .word 0x33334c42  /* b'BL33' */
     .word 0xdeadbeea  /* CKSUM */
     .word 0xdeadbeeb  /* SIZE */
-    .quad 0x80200000  /* RUNADDR */
+    .quad 0x9fe00000  /* RUNADDR */
     .word 0xdeadbeec
     .balign 4
     j real_start
