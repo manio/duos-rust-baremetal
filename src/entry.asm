@@ -18,6 +18,7 @@ _start:
     /* Information end */
 
 real_start:
+    j exit
     la s0, str
 1:
     lbu a0, (s0)

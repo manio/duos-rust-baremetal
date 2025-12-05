@@ -11,10 +11,37 @@ fn panic(_info: &PanicInfo) -> ! {
 use core::arch::global_asm;
 global_asm!(include_str!("entry.asm"));
 
+const GPIOA_BASE: *mut u32 = 0x03020000 as *mut u32;
+const LED_PIN: u32 = 509;
+const LED_MASK: u32 = 1 << (LED_PIN - 480); // 1 << 29
+
+unsafe fn delay() {
+    for _ in 0..1_000_000 { core::arch::asm!("nop"); }
+}
+
+unsafe fn blink_led() {
+    // LED ON
+    let reg = GPIOA_BASE;
+    let val = reg.read_volatile();
+    reg.write_volatile(val | LED_MASK);
+
+    delay();
+
+    // LED OFF
+    let val = reg.read_volatile();
+    reg.write_volatile(val & !LED_MASK);
+
+    delay();
+}
 
 #[unsafe(no_mangle)]
 pub fn rust_main() -> ! {
     clear_bss();
+    unsafe {
+        loop {
+            blink_led();
+        }
+    }
     loop {
         prints("hello rust in milkv duo \r\n".as_bytes());
     }
