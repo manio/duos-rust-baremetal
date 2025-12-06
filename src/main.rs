@@ -2,6 +2,7 @@
 #![no_main]
 
 use core::panic::PanicInfo;
+use core::arch::asm;
 
 #[panic_handler]
 fn panic(_info: &PanicInfo) -> ! {
@@ -14,9 +15,32 @@ global_asm!(include_str!("entry.asm"));
 const GPIOA_BASE: *mut u32 = 0x03020000 as *mut u32;
 const LED_PIN: u32 = 509;
 const LED_MASK: u32 = 1 << (LED_PIN - 480); // 1 << 29
+const BUTTON_MASK: u32 = 1 << 20; // GPIOA / PIN offset 20
 
 unsafe fn delay() {
     for _ in 0..1_000_000 { core::arch::asm!("nop"); }
+}
+
+unsafe fn button_polling_loop() {
+    let data_reg = GPIOA_BASE;
+
+    loop {
+        let val = data_reg.read_volatile();
+        if val & BUTTON_MASK != 0 {
+            handle_button_press();
+            //break;
+        }
+
+        // short delay using NOPs instead of busy-waiting
+        // 1 ms ≈ 700,000 cycles
+        for _ in 0..700_000 {
+            asm!("nop");
+        }
+    }
+}
+
+unsafe fn handle_button_press() {
+    blink_led();
 }
 
 /// Initialize LED as output
@@ -49,6 +73,7 @@ pub fn rust_main() -> ! {
     clear_bss();
     unsafe {
         init_led();
+        button_polling_loop();
         loop {
             blink_led();
         }
