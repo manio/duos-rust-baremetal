@@ -16,13 +16,15 @@ const GPIOA_BASE: *mut u32 = 0x03020000 as *mut u32;
 const LED_PIN: u32 = 509;
 const LED_MASK: u32 = 1 << (LED_PIN - 480); // 1 << 29
 const BUTTON_MASK: u32 = 1 << 20; // GPIOA / PIN offset 20
+const GPIO_EXT_PORTA: u32 = 0x050; // here is PIN data value
 
 unsafe fn delay() {
     for _ in 0..1_000_000 { core::arch::asm!("nop"); }
 }
 
 unsafe fn button_polling_loop() {
-    let data_reg = GPIOA_BASE;
+    // divide by 4 to convert byte offset to u32 pointer offset
+    let data_reg = GPIOA_BASE.add((GPIO_EXT_PORTA / 4).try_into().unwrap());
 
     loop {
         let val = data_reg.read_volatile();
