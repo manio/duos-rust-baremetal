@@ -28,7 +28,7 @@ unsafe fn button_polling_loop() {
 
     loop {
         let val = data_reg.read_volatile();
-        if val & BUTTON_MASK != 0 {
+        if val & BUTTON_MASK == 0 {
             handle_button_press();
             //break;
         }
